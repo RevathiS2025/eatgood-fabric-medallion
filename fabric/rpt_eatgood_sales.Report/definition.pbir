@@ -1,0 +1,9 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+    "version": "4.0",
+    "datasetReference": {
+        "byConnection": {
+            "connectionString": "Data Source=powerbi://api.powerbi.com/v1.0/myorg/fabriclab_rev;initial catalog=sm_eatgood_sales;integrated security=ClaimsToken;semanticmodelid=3e666911-18bf-4054-bd68-ea59dce041a2"
+        }
+    }
+}

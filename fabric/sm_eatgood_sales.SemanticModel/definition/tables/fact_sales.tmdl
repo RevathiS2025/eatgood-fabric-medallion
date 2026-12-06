@@ -1,0 +1,323 @@
+table fact_sales
+	lineageTag: 5b784d7d-dadd-4a4f-a9ac-9c4abafe6814
+	sourceLineageTag: [dbo].[fact_sales]
+
+	/// Food sales in rupees: sum of the line amounts of delivered orders, before discount. Not what the customer paid.
+	measure Revenue = SUM ( 'fact_sales'[revenue_rupees] )
+		formatString: #,##0.00
+		displayFolder: Revenue
+
+	/// Number of delivered orders (fact_sales holds delivered orders only).
+	measure 'Delivered orders' = DISTINCTCOUNT ( 'fact_sales'[order_id] )
+		formatString: #,##0
+		displayFolder: Orders
+
+	/// Food sales per delivered order, in rupees.
+	measure 'Avg order value' = DIVIDE ( [Revenue], [Delivered orders] )
+		formatString: \₹#,##0
+		displayFolder: Revenue
+
+	/// Items (sum of quantity) per delivered order.
+	measure 'Items per order' = DIVIDE ( SUM ( 'fact_sales'[quantity] ), [Delivered orders] )
+		formatString: 0.00
+		displayFolder: Orders
+
+	/// Revenue for the same days of the previous month.
+	measure 'Revenue (PM)' =
+			VAR _start = [PM Start]
+			VAR _end = [PM End]
+			RETURN
+				CALCULATE (
+					[Revenue],
+					REMOVEFILTERS ( 'dim_date' ),
+					'dim_date'[business_date] >= _start,
+					'dim_date'[business_date] <= _end
+				)
+		formatString: #,##0.00
+		displayFolder: Revenue
+
+	/// % change of Revenue against the same days of the previous month (a finished month against the whole previous month, a month in progress against day 1 to the same day).
+	measure 'Revenue (% vs PM)' = DIVIDE ( [Revenue] - [Revenue (PM)], [Revenue (PM)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+
+	/// Delivered orders for the same days of the previous month.
+	measure 'Delivered orders (PM)' =
+			VAR _start = [PM Start]
+			VAR _end = [PM End]
+			RETURN
+				CALCULATE (
+					[Delivered orders],
+					REMOVEFILTERS ( 'dim_date' ),
+					'dim_date'[business_date] >= _start,
+					'dim_date'[business_date] <= _end
+				)
+		formatString: #,##0
+		displayFolder: Orders
+
+	/// % change of Delivered orders against the same days of the previous month (a finished month against the whole previous month, a month in progress against day 1 to the same day).
+	measure 'Delivered orders (% vs PM)' = DIVIDE ( [Delivered orders] - [Delivered orders (PM)], [Delivered orders (PM)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Orders
+
+	/// Avg order value for the same days of the previous month.
+	measure 'Avg order value (PM)' =
+			VAR _start = [PM Start]
+			VAR _end = [PM End]
+			RETURN
+				CALCULATE (
+					[Avg order value],
+					REMOVEFILTERS ( 'dim_date' ),
+					'dim_date'[business_date] >= _start,
+					'dim_date'[business_date] <= _end
+				)
+		formatString: \₹#,##0
+		displayFolder: Revenue
+
+	/// % change of Avg order value against the same days of the previous month (a finished month against the whole previous month, a month in progress against day 1 to the same day).
+	measure 'Avg order value (% vs PM)' = DIVIDE ( [Avg order value] - [Avg order value (PM)], [Avg order value (PM)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Revenue
+
+	/// Items per order for the same days of the previous month.
+	measure 'Items per order (PM)' =
+			VAR _start = [PM Start]
+			VAR _end = [PM End]
+			RETURN
+				CALCULATE (
+					[Items per order],
+					REMOVEFILTERS ( 'dim_date' ),
+					'dim_date'[business_date] >= _start,
+					'dim_date'[business_date] <= _end
+				)
+		formatString: 0.00
+		displayFolder: Orders
+
+	/// % change of Items per order against the same days of the previous month (a finished month against the whole previous month, a month in progress against day 1 to the same day).
+	measure 'Items per order (% vs PM)' = DIVIDE ( [Items per order] - [Items per order (PM)], [Items per order (PM)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Orders
+
+	/// First day of the previous-month window.
+	measure 'PM Start' = EDATE ( MIN ( 'dim_date'[business_date] ), -1 )
+		isHidden
+		displayFolder: Time intelligence
+
+	/// Last day of the previous-month window: whole previous month for a finished month, the same day for a month in progress.
+	measure 'PM End' =
+			VAR _last = MAX ( 'dim_date'[business_date] )
+			RETURN
+				IF ( _last = EOMONTH ( _last, 0 ), EOMONTH ( _last, -1 ), EDATE ( _last, -1 ) )
+		isHidden
+		displayFolder: Time intelligence
+
+	/// Revenue in rupees crore (1 crore = 10 million).
+	measure 'Revenue (Cr)' = DIVIDE ( [Revenue], 10000000 )
+		formatString: \₹#,##0.00\ \C\r
+		displayFolder: Report
+
+	/// Revenue in rupees lakh (1 lakh = 100 thousand).
+	measure 'Revenue (L)' = DIVIDE ( [Revenue], 100000 )
+		formatString: \₹#,##0.0\ \L
+		displayFolder: Report
+
+	/// Average daily revenue (lakh) of the day and the 6 days before it, also when those days fall in the previous month.
+	measure 'Revenue 7-day avg (L)' =
+			VAR _day = MAX ( 'dim_date'[business_date] )
+			VAR _from = _day - 6
+			VAR _rev = CALCULATE ( [Revenue (L)], REMOVEFILTERS ( 'dim_date' ), 'dim_date'[business_date] >= _from, 'dim_date'[business_date] <= _day )
+			VAR _days = CALCULATE ( COUNTROWS ( 'dim_date' ), REMOVEFILTERS ( 'dim_date' ), 'dim_date'[business_date] >= _from, 'dim_date'[business_date] <= _day )
+			RETURN
+			    DIVIDE ( _rev, _days )
+		formatString: \₹#,##0.0\ \L
+		displayFolder: Report
+
+	/// Header line of the report.
+	measure 'Report subtitle' =
+			VAR _month = SELECTEDVALUE ( 'dim_date'[month_label], "several months" )
+			VAR _last = CALCULATE ( MAX ( 'fact_sales'[business_date] ), REMOVEFILTERS () )
+			RETURN
+			    "Showing " & _month & " · compared with previous month, same days (" & FORMAT ( [PM Start], "d mmm" ) & " – " & FORMAT ( [PM End], "d mmm yyyy" ) & ") · data through " & FORMAT ( _last, "d mmm yyyy" )
+		isHidden
+		displayFolder: Report
+
+	/// Arrow and % change of Revenue against the previous month, same days.
+	measure 'Revenue change (text)' =
+			VAR _p = [Revenue (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "no previous month to compare", IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		isHidden
+		displayFolder: Report
+
+	/// Green when Revenue is up against the previous month, red when down.
+	measure 'Revenue change (colour)' =
+			VAR _p = [Revenue (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "#8A8F98", IF ( _p >= 0, "#1E7B1E", "#E03A3E" ) )
+		isHidden
+		displayFolder: Report
+
+	/// Arrow and % change of Delivered orders against the previous month, same days.
+	measure 'Delivered orders change (text)' =
+			VAR _p = [Delivered orders (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "no previous month to compare", IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		isHidden
+		displayFolder: Report
+
+	/// Green when Delivered orders is up against the previous month, red when down.
+	measure 'Delivered orders change (colour)' =
+			VAR _p = [Delivered orders (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "#8A8F98", IF ( _p >= 0, "#1E7B1E", "#E03A3E" ) )
+		isHidden
+		displayFolder: Report
+
+	/// Arrow and % change of Avg order value against the previous month, same days.
+	measure 'Avg order value change (text)' =
+			VAR _p = [Avg order value (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "no previous month to compare", IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		isHidden
+		displayFolder: Report
+
+	/// Green when Avg order value is up against the previous month, red when down.
+	measure 'Avg order value change (colour)' =
+			VAR _p = [Avg order value (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "#8A8F98", IF ( _p >= 0, "#1E7B1E", "#E03A3E" ) )
+		isHidden
+		displayFolder: Report
+
+	/// Arrow and % change of Items per order against the previous month, same days.
+	measure 'Items per order change (text)' =
+			VAR _p = [Items per order (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "no previous month to compare", IF ( _p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _p ), "0.0%" ) & "  vs previous month" )
+		isHidden
+		displayFolder: Report
+
+	/// Green when Items per order is up against the previous month, red when down.
+	measure 'Items per order change (colour)' =
+			VAR _p = [Items per order (% vs PM)]
+			RETURN
+			    IF ( ISBLANK ( _p ), "#8A8F98", IF ( _p >= 0, "#1E7B1E", "#E03A3E" ) )
+		isHidden
+		displayFolder: Report
+
+	/// Title of the daily chart, with the selected month.
+	measure 'Daily title' = "Daily revenue and 7-day average (₹ lakh) · " & SELECTEDVALUE ( 'dim_date'[month_label], "several months" )
+		isHidden
+		displayFolder: Report
+
+	/// Title of the cities table, with the selected month.
+	measure 'Cities title' = "Cities · " & SELECTEDVALUE ( 'dim_date'[month_label], "several months" )
+		isHidden
+		displayFolder: Report
+
+	/// Title of the channels chart, with the selected month.
+	measure 'Channels title' = "Channels · " & SELECTEDVALUE ( 'dim_date'[month_label], "several months" ) & " (₹ lakh)"
+		isHidden
+		displayFolder: Report
+
+	/// Title of the menu items table, with the selected month.
+	measure 'Menu items title' = "Menu items · " & SELECTEDVALUE ( 'dim_date'[month_label], "several months" )
+		isHidden
+		displayFolder: Report
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: fab4ef1b-bbbd-4e0f-ac72-5cfabc7723fa
+		sourceLineageTag: business_date
+		summarizeBy: none
+		sourceColumn: business_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cc543d28-9537-4546-b4bc-cc5264acf0a3
+		sourceLineageTag: order_id
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column kitchen_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 61e36276-97f9-4453-a788-104753970bf4
+		sourceLineageTag: kitchen_id
+		summarizeBy: none
+		sourceColumn: kitchen_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f26b721-533c-495e-8b94-cc9d914f75dc
+		sourceLineageTag: channel_id
+		summarizeBy: none
+		sourceColumn: channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1540dd8e-18d5-4888-b588-068827692edb
+		sourceLineageTag: item_id
+		summarizeBy: none
+		sourceColumn: item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 37422383-8410-45cd-ae5b-23db54d1b598
+		sourceLineageTag: quantity
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_rupees
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 3edd7b53-94cf-4a79-9f3e-08c0f1c7ab4b
+		sourceLineageTag: revenue_rupees
+		summarizeBy: sum
+		sourceColumn: revenue_rupees
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column _loaded_at
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: fb55afca-d943-4b49-9206-90c2e795a561
+		sourceLineageTag: _loaded_at
+		summarizeBy: none
+		sourceColumn: _loaded_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = entity
+		mode: directLake
+		source
+			entityName: fact_sales
+			expressionSource: 'DirectLake - OneLake'
+

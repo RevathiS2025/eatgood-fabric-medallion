@@ -1,0 +1,78 @@
+table dim_kitchen
+	lineageTag: 7a6b0f07-afb9-4502-ae3f-d7a1b896cbff
+	sourceLineageTag: [dbo].[dim_kitchen]
+
+	column kitchen_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 867a34be-63f6-4f9b-b9ba-80fb59934365
+		sourceLineageTag: kitchen_id
+		summarizeBy: none
+		sourceColumn: kitchen_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 095449c0-5ee3-45dc-8a46-07e80eeb810f
+		sourceLineageTag: city
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e9149241-a75b-4e4e-a9fe-1841a849c506
+		sourceLineageTag: city_id
+		summarizeBy: none
+		sourceColumn: city_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_type
+		dataType: string
+		lineageTag: bdd37f47-a9ef-4ae7-9209-f852d613bb9a
+		sourceLineageTag: location_type
+		summarizeBy: none
+		sourceColumn: location_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_tier
+		dataType: string
+		lineageTag: ce09bc93-efaa-4109-94e6-06dc9f268bb0
+		sourceLineageTag: capacity_tier
+		summarizeBy: none
+		sourceColumn: capacity_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1a7e0851-e571-4478-afac-6fa94f46f014
+		sourceLineageTag: opened_date
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column serves_fresh
+		dataType: int64
+		formatString: 0
+		lineageTag: e7baa58f-51cc-4b02-883b-b174e76ec877
+		sourceLineageTag: serves_fresh
+		summarizeBy: none
+		sourceColumn: serves_fresh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_kitchen = entity
+		mode: directLake
+		source
+			entityName: dim_kitchen
+			expressionSource: 'DirectLake - OneLake'
+

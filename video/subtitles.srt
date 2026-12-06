@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:09,000
+Eat Good · from raw orders to a sales report. Eat Good is a cloud kitchen company with 75 kitchens in Mumbai, Bengaluru, Hyderabad and Chennai. Goal: one trusted sales report, built in Microsoft Fabric.
+
+2
+00:00:09,000 --> 00:00:19,000
+The source data. Two SQLite files hold six tables: cities, kitchens, channels, menu items, orders and order lines. The data is synthetic. Orders can arrive twice and late.
+
+3
+00:00:19,000 --> 00:00:29,000
+Rules first, then build. Every table and column is in the data dictionary. Business rules are in the domain notes. Names and rules are fixed in CLAUDE.md, and every plan is reviewed before it is built.
+
+4
+00:00:29,000 --> 00:00:40,000
+Bronze: land the files as they are. The .db files are uploaded to lh_bronze under Files/source. Notebook nb_01_bronze copies each file to local disk, reads it and writes bronze_ tables. Small tables are replaced; orders and order lines load only newer rows.
+
+5
+00:00:40,000 --> 00:00:51,000
+Silver: clean it. nb_02_silver keeps the latest copy of every order, fixes city spellings to the four real cities, and sets junk lines aside in silver_rejects with the reason. Money moves from paise to rupees.
+
+6
+00:00:51,000 --> 00:01:01,000
+Gold: shape it for reporting. nb_03_gold builds the dim_ tables and fact_sales. Food sales come from the order lines, never from the order's food_value column. Delivered orders only.
+
+7
+00:01:01,000 --> 00:01:10,000
+The semantic model. sm_eatgood_sales holds the measures: Revenue, Delivered orders, Avg order value, Items per order, and each one against the same days of the previous month.
+
+8
+00:01:10,000 --> 00:01:21,000
+The report: mockup to real. rpt_eatgood_sales follows the mockup: four KPI cards with green or red arrows, a daily revenue chart with a 7-day average, and cities, channels and menu items sorted by revenue.
+
+9
+00:01:21,000 --> 00:01:31,000
+One pipeline, one Spark session. pl_daily runs nb_01_bronze, then nb_02_silver, then nb_03_gold, each only if the step before succeeded. High concurrency is on and all three share one session tag, so there is no HTTP 430.
+
+10
+00:01:31,000 --> 00:01:39,000
+The run. All three steps succeeded in 4 min 55 s: bronze 1 min 45 s, silver 1 min 36 s, gold 1 min 20 s.
+
+11
+00:01:39,000 --> 00:01:50,000
+Checking against Finance. Revenue matches Finance to the paisa: ₹178,157,138.38. Delivered orders differ by 169 (358,320 vs 358,151): orders whose every line is junk leave the model.
+
+12
+00:01:50,000 --> 00:01:59,000
+What is still open. Decide whether an all-junk order still counts as delivered. Colour the vs-prior cells red and green. Add a daily schedule to pl_daily.

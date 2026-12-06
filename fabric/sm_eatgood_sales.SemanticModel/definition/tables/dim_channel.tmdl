@@ -1,0 +1,30 @@
+table dim_channel
+	lineageTag: 16105cc9-1c66-4b4e-b3c0-93b6b329511f
+	sourceLineageTag: [dbo].[dim_channel]
+
+	column channel_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8b8e8a96-cb71-4d08-b4b6-88a43797988c
+		sourceLineageTag: channel_id
+		summarizeBy: none
+		sourceColumn: channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: 7e98ee70-53b3-4d19-80a8-a76b5158fa9f
+		sourceLineageTag: channel_name
+		summarizeBy: none
+		sourceColumn: channel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_channel = entity
+		mode: directLake
+		source
+			entityName: dim_channel
+			expressionSource: 'DirectLake - OneLake'
+

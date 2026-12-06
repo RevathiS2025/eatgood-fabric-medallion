@@ -1,0 +1,67 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+    "name": "kpi1_lbl",
+    "position": {
+        "x": 335,
+        "y": 90,
+        "z": 15,
+        "height": 34,
+        "width": 290,
+        "tabOrder": 15
+    },
+    "visual": {
+        "visualType": "textbox",
+        "drillFilterOtherVisuals": true,
+        "objects": {
+            "general": [
+                {
+                    "properties": {
+                        "paragraphs": [
+                            {
+                                "textRuns": [
+                                    {
+                                        "value": "Delivered orders",
+                                        "textStyle": {
+                                            "fontSize": "12pt",
+                                            "fontWeight": "bold",
+                                            "color": "#14304A",
+                                            "fontFamily": "Segoe UI"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "visualContainerObjects": {
+            "background": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "border": [
+                {
+                    "properties": {
+                        "show": {
+                            "expr": {
+                                "Literal": {
+                                    "Value": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

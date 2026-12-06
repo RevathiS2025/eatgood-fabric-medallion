@@ -1,0 +1,98 @@
+table dim_date
+	lineageTag: e80c98b7-c3fb-47f4-bf8c-cd9dca4776a8
+	sourceLineageTag: [dbo].[dim_date]
+	dataCategory: Time
+
+	column business_date
+		dataType: dateTime
+		isKey
+		formatString: General Date
+		lineageTag: 95e89df7-9bb0-47a3-b6ec-e139f8e74703
+		sourceLineageTag: business_date
+		summarizeBy: none
+		sourceColumn: business_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d0ae72a-ee1b-4100-859d-6472a0d2f66a
+		sourceLineageTag: year
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 970d6b6c-d9b0-485c-a83d-b6a79dcb8693
+		sourceLineageTag: month
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 77276fc8-1f8c-4501-b666-0aacc76d8907
+		sourceLineageTag: month_name
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 130fb5b8-d05f-4231-a64d-4108fac24114
+		sourceLineageTag: day
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: string
+		lineageTag: 5c9fd047-b117-4944-ba61-759aac883ecb
+		sourceLineageTag: day_of_week
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 96ea9485-9510-4265-ba35-8e8b7ab43fea
+		sourceLineageTag: is_weekend
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6a1d2c3e-1111-4b7a-9c01-0a0b0c0d0e01
+		sourceLineageTag: year_month
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_label
+		dataType: string
+		lineageTag: 6a1d2c3e-2222-4b7a-9c01-0a0b0c0d0e02
+		sourceLineageTag: month_label
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: year_month
+
+	partition dim_date = entity
+		mode: directLake
+		source
+			entityName: dim_date
+			expressionSource: 'DirectLake - OneLake'
+

@@ -1,0 +1,69 @@
+table dim_menu_item
+	lineageTag: 6c803fdd-c27a-47fe-8584-dca51e2703fb
+	sourceLineageTag: [dbo].[dim_menu_item]
+
+	column item_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a7017d4-7f92-4c3c-963b-83ac857b199e
+		sourceLineageTag: item_id
+		summarizeBy: none
+		sourceColumn: item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_name
+		dataType: string
+		lineageTag: 2614ad02-debd-4d47-a633-3abda3db01a7
+		sourceLineageTag: item_name
+		summarizeBy: none
+		sourceColumn: item_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column menu_line
+		dataType: string
+		lineageTag: 3704538f-30d1-4b6b-8484-3fc57bba20b9
+		sourceLineageTag: menu_line
+		summarizeBy: none
+		sourceColumn: menu_line
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 6694a9a7-a4c7-4fe7-a23c-d0ed9c6e3721
+		sourceLineageTag: category
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_rupees
+		dataType: double
+		lineageTag: 23f1e9b4-71b0-4238-a29b-418919845477
+		sourceLineageTag: price_rupees
+		summarizeBy: sum
+		sourceColumn: price_rupees
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_veg
+		dataType: int64
+		formatString: 0
+		lineageTag: 2aa8ae08-a510-44eb-b1e4-88db2e40dc9f
+		sourceLineageTag: is_veg
+		summarizeBy: sum
+		sourceColumn: is_veg
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_menu_item = entity
+		mode: directLake
+		source
+			entityName: dim_menu_item
+			expressionSource: 'DirectLake - OneLake'
+

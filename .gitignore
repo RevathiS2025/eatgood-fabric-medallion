@@ -1,0 +1,7 @@
+# synthetic source data (142 MB): not in the repo
+data/*.db
+.claude/
+*.local.json
+__pycache__/
+video/frames/
+docs/report_raw.jpg

@@ -1,0 +1,71 @@
+{
+    "properties": {
+        "activities": [
+            {
+                "name": "run_nb_01_bronze",
+                "type": "TridentNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureInput": false,
+                    "secureOutput": false
+                },
+                "typeProperties": {
+                    "notebookId": "70f6e5fd-5784-467c-b58a-3e78f3368b55",
+                    "workspaceId": "799ac20e-449a-4e3c-96cd-2fe94ae7da24",
+                    "sessionTag": "eatgood_daily"
+                }
+            },
+            {
+                "name": "run_nb_02_silver",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "run_nb_01_bronze",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureInput": false,
+                    "secureOutput": false
+                },
+                "typeProperties": {
+                    "notebookId": "41f10457-0c55-4b9d-be8e-558d9006d0ff",
+                    "workspaceId": "799ac20e-449a-4e3c-96cd-2fe94ae7da24",
+                    "sessionTag": "eatgood_daily"
+                }
+            },
+            {
+                "name": "run_nb_03_gold",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "run_nb_02_silver",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureInput": false,
+                    "secureOutput": false
+                },
+                "typeProperties": {
+                    "notebookId": "b4754551-6b91-44da-beb0-4d632666c583",
+                    "workspaceId": "799ac20e-449a-4e3c-96cd-2fe94ae7da24",
+                    "sessionTag": "eatgood_daily"
+                }
+            }
+        ]
+    }
+}
