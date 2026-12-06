@@ -41,7 +41,3 @@ The run. All three steps succeeded in 4 min 55 s: bronze 1 min 45 s, silver 1 mi
 11
 00:01:41,000 --> 00:01:52,000
 Checking against Finance. Revenue matches Finance to the paisa: ₹178,157,138.38. Delivered orders differ by 169 (358,320 vs 358,151): orders whose every line is junk leave the model.
-
-12
-00:01:52,000 --> 00:02:01,000
-What is still open. Decide whether an all-junk order still counts as delivered. Colour the vs-prior cells red and green. Add a daily schedule to pl_daily.

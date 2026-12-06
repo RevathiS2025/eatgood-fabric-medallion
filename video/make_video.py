@@ -3,6 +3,7 @@ Run from the repo root:  python video/make_video.py
 Needs: pip install pillow imageio-ffmpeg
 """
 import os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
@@ -55,8 +56,6 @@ SCENES = [
   "All three steps succeeded in 4 min 55 s: bronze 1 min 45 s, silver 1 min 37 s, gold 1 min 21 s.", "shots/pipeline_run.png", 9),
  ("Checking against Finance",
   "Revenue matches Finance to the paisa: ₹178,157,138.38. Delivered orders differ by 169 (358,320 vs 358,151): orders whose every line is junk leave the model.", None, 11),
- ("What is still open",
-  "Decide whether an all-junk order still counts as delivered. Colour the vs-prior cells red and green. Add a daily schedule to pl_daily.", None, 9),
 ]
 
 def make_frame(i, title, cap, pic):
@@ -104,7 +103,10 @@ for i, (title, cap, pic, secs) in enumerate(SCENES):
     srt.append(f"{i + 1}\n{srt_t(t)} --> {srt_t(t + secs)}\n{title}. {cap}\n")
     t += secs
 open(os.path.join(OUT, "subtitles.srt"), "w", encoding="utf-8").write("\n".join(srt))
-mp4 = os.path.join(OUT, "eatgood_walkthrough_v2.mp4")
+import make_music
+wav = make_music.make(t)
+mp4 = os.path.join(OUT, "eatgood_walkthrough_music.mp4")
 subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-framerate", str(FPS), "-i",
-                os.path.join(FR, "f%05d.png"), "-vf", "fps=10,format=yuv420p", "-c:v", "libx264", "-crf", "23", "-movflags", "+faststart", mp4], check=True)
+                os.path.join(FR, "f%05d.png"), "-i", wav, "-vf", "fps=10,format=yuv420p", "-c:v", "libx264", "-crf", "23",
+                "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", mp4], check=True)
 print("done", mp4, f"{t:.0f}s,", round(os.path.getsize(mp4) / 1e6, 2), "MB")
