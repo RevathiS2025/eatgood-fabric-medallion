@@ -4,7 +4,7 @@ A cloud kitchen company (75 kitchens in Mumbai, Bengaluru, Hyderabad and Chennai
 
 The data is **synthetic**.
 
-▶ **Walkthrough video (subtitles, 2 min):** [`video/eatgood_walkthrough.mp4`](video/eatgood_walkthrough.mp4) · subtitles in [`video/subtitles.srt`](video/subtitles.srt)
+▶ **Walkthrough video (subtitles, 2 min):** [`video/eatgood_walkthrough_v2.mp4`](video/eatgood_walkthrough_v2.mp4) · subtitles in [`video/subtitles.srt`](video/subtitles.srt)
 
 ![Report, Oct 2026](docs/report_oct2026.png)
 

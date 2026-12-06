@@ -38,21 +38,21 @@ SCENES = [
  ("The source data",
   "Two SQLite files hold six tables: cities, kitchens, channels, menu items, orders and order lines. The data is synthetic. Orders can arrive twice and late.", "eatgood_erd.png", 10),
  ("Rules first, then build",
-  "Every table and column is in the data dictionary. Business rules are in the domain notes. Names and rules are fixed in CLAUDE.md, and every plan is reviewed before it is built.", None, 10),
+  "Every table and column is in the data dictionary. Business rules are in the domain notes. Names and rules are fixed in CLAUDE.md, and every plan is reviewed before it is built. Everything lives in one workspace, fabriclab_rev.", "shots/workspace_items.png", 11),
  ("Bronze: land the files as they are",
-  "The .db files are uploaded to lh_bronze under Files/source. Notebook nb_01_bronze copies each file to local disk, reads it and writes bronze_ tables. Small tables are replaced; orders and order lines load only newer rows.", None, 11),
+  "The .db files are uploaded to lh_bronze under Files/source. Notebook nb_01_bronze copies each file to local disk, reads it and writes bronze_ tables. Small tables are replaced; orders and order lines load only newer rows.", "shots/bronze_files.png", 11),
  ("Silver: clean it",
-  "nb_02_silver keeps the latest copy of every order, fixes city spellings to the four real cities, and sets junk lines aside in silver_rejects with the reason. Money moves from paise to rupees.", None, 11),
+  "nb_02_silver keeps the latest copy of every order, fixes city spellings to the four real cities, and sets junk lines aside in silver_rejects with the reason. Money moves from paise to rupees.", "shots/silver_rejects.png", 11),
  ("Gold: shape it for reporting",
-  "nb_03_gold builds the dim_ tables and fact_sales. Food sales come from the order lines, never from the order's food_value column. Delivered orders only.", None, 10),
+  "nb_03_gold builds the dim_ tables and fact_sales. Food sales come from the order lines, never from the order's food_value column. Delivered orders only.", "shots/gold_fact_sales.png", 10),
  ("The semantic model",
-  "sm_eatgood_sales holds the measures: Revenue, Delivered orders, Avg order value, Items per order, and each one against the same days of the previous month.", None, 9),
+  "sm_eatgood_sales holds the measures: Revenue, Delivered orders, Avg order value, Items per order, and each one against the same days of the previous month.", "shots/semantic_model.png", 9),
  ("The report: mockup to real",
   "rpt_eatgood_sales follows the mockup: four KPI cards with green or red arrows, a daily revenue chart with a 7-day average, and cities, channels and menu items sorted by revenue.", "report_oct2026.png", 11),
  ("One pipeline, one Spark session",
-  "pl_daily runs nb_01_bronze, then nb_02_silver, then nb_03_gold, each only if the step before succeeded. High concurrency is on and all three share one session tag, so there is no HTTP 430.", None, 10),
+  "pl_daily runs nb_01_bronze, then nb_02_silver, then nb_03_gold, each only if the step before succeeded. High concurrency is on and all three share one session tag, so there is no HTTP 430.", "shots/pipeline_canvas.png", 10),
  ("The run",
-  "All three steps succeeded in 4 min 55 s: bronze 1 min 45 s, silver 1 min 36 s, gold 1 min 20 s.", None, 8),
+  "All three steps succeeded in 4 min 55 s: bronze 1 min 45 s, silver 1 min 37 s, gold 1 min 21 s.", "shots/pipeline_run.png", 9),
  ("Checking against Finance",
   "Revenue matches Finance to the paisa: ₹178,157,138.38. Delivered orders differ by 169 (358,320 vs 358,151): orders whose every line is junk leave the model.", None, 11),
  ("What is still open",
@@ -67,7 +67,9 @@ def make_frame(i, title, cap, pic):
     d.text((W - 190, 60), f"{i + 1} / {len(SCENES)}", font=font(34), fill="#C9D6E6")
     top = 175 if pic else 190
     if pic:
-        p = Image.open(os.path.join(DOCS, pic)).convert("RGB")
+        src = os.path.join(DOCS, pic)
+        if not os.path.exists(src): src = os.path.join(ROOT, pic)
+        p = Image.open(src).convert("RGB")
         r = min((W - 160) / p.width, 500 / p.height)
         p = p.resize((int(p.width * r), int(p.height * r)))
         d.rectangle(((W - p.width) // 2 - 8, top - 8, (W + p.width) // 2 + 8, top + p.height + 8), fill=WHITE)
@@ -102,7 +104,7 @@ for i, (title, cap, pic, secs) in enumerate(SCENES):
     srt.append(f"{i + 1}\n{srt_t(t)} --> {srt_t(t + secs)}\n{title}. {cap}\n")
     t += secs
 open(os.path.join(OUT, "subtitles.srt"), "w", encoding="utf-8").write("\n".join(srt))
-mp4 = os.path.join(OUT, "eatgood_walkthrough.mp4")
+mp4 = os.path.join(OUT, "eatgood_walkthrough_v2.mp4")
 subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-framerate", str(FPS), "-i",
                 os.path.join(FR, "f%05d.png"), "-vf", "fps=10,format=yuv420p", "-c:v", "libx264", "-crf", "23", "-movflags", "+faststart", mp4], check=True)
 print("done", mp4, f"{t:.0f}s,", round(os.path.getsize(mp4) / 1e6, 2), "MB")

@@ -5,3 +5,4 @@ data/*.db
 __pycache__/
 video/frames/
 docs/report_raw.jpg
+video/eatgood_walkthrough.mp4
