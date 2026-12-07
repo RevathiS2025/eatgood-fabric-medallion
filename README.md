@@ -6,6 +6,8 @@ The data is **synthetic**.
 
 ▶ **Walkthrough video (setup, data and each step as points, with light music, 3 min):** [`video/eatgood_walkthrough_music.mp4`](video/eatgood_walkthrough_music.mp4) · subtitles in [`video/subtitles.srt`](video/subtitles.srt)
 
+📊 **Slides (PowerPoint):** [`docs/eatgood_walkthrough.pptx`](docs/eatgood_walkthrough.pptx)
+
 ![Report, Oct 2026](docs/report_oct2026.png)
 
 ## How it fits together
