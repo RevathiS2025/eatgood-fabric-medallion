@@ -33,7 +33,12 @@ Every notebook ends with a check that prints PASS or FAIL.
 - `docs/` – [Finance reconciliation](docs/reconciliation.md) and the report screenshot
 - `data_dictionary.md`, `domain_context.md`, `terms.md`, `eatgood_erd.png`, `report_mockup.png` – the data dictionary, business rules, glossary, ERD and the report layout mockup
 - `video/` – script that builds the video and the subtitles
-- `CLAUDE.md` – the project's working rules
+- `template/CLAUDE.md` – a sample instructions file for Claude Code (the author's own working file is not published)
+
+## Setup (Windows), checked against the official docs
+- Accounts: a paid Claude plan or Console account; a Microsoft work or school account; an Azure subscription with a Fabric capacity or the Fabric trial; Power BI Pro, PPU or trial to create and view reports on a capacity below F64.
+- Install: Claude Code (`irm https://claude.ai/install.ps1 | iex`), Node.js 22+, Python 3.10 to 3.14, Azure CLI, Fabric CLI (`pip install ms-fabric-cli`). Optional: VS Code, Git for Windows, GitHub CLI.
+- Connect: `az login`, `fab auth login`, `claude mcp add fabric -- cmd /c npx -y @microsoft/fabric-mcp@latest server start --mode all`, `claude mcp list`.
 
 ## Rebuild it
 1. Create a Fabric workspace and the lakehouses `lh_bronze`, `lh_silver`, `lh_gold`.

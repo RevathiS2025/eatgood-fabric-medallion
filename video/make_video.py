@@ -145,10 +145,9 @@ def slide_how():
     return items
 
 def slide_install():
-    rows = [("VS Code", "the editor"), ("Node.js", "runs Claude Code and the MCP server"),
-            ("Claude Code", "npm install -g @anthropic-ai/claude-code"), ("Python 3", "for the Fabric CLI and local scripts"),
-            ("Git + GitHub CLI", "save and share the project"), ("Azure CLI", "sign in to Azure"),
-            ("Fabric CLI", "pip install ms-fabric-cli"), ("Fabric MCP server", "@microsoft/fabric-mcp (runs with npx)")]
+    rows = [("Claude Code", "irm https://claude.ai/install.ps1 | iex"), ("Node.js 22 or newer", "runs the Fabric MCP server (npx)"),
+            ("Python 3.10 to 3.14", "for the Fabric CLI (3.15 is not supported)"), ("Fabric CLI", "pip install ms-fabric-cli"),
+            ("Azure CLI", "sign in to Azure; pause the capacity"), ("Fabric MCP server", "nothing to install: npx fetches it")]
     items = []
     for i, (t, s) in enumerate(rows):
         x, y = 80 + (i % 2) * 900, 230 + (i // 2) * 160
@@ -156,10 +155,20 @@ def slide_install():
         d.ellipse((p + 26, p + 36, p + 86, p + 96), fill=BLUE)
         d.text((p + 56, p + 65), str(i + 1), font=font(28, "bold"), fill="white", anchor="mm")
         d.text((p + 112, p + 20), t, font=font(36, "bold"), fill=INK)
-        d.text((p + 112, p + 76), s, font=font(27), fill=GREY)
+        d.text((p + 112, p + 76), s, font=font(26), fill=GREY)
         items.append((im, x - p, y - p))
-    items.append(note("Also needed: an Azure subscription, a Fabric capacity (I used F2) and a Fabric workspace.", 900))
+    items.append(note("Optional: VS Code, Git for Windows (recommended), GitHub CLI (to publish). Accounts and licences are on the slide before.", 760))
     return items
+
+def slide_accounts():
+    return column([
+        "Claude: a paid plan (Pro, Max, Team, Enterprise) or a Console account; the free plan has no Claude Code",
+        "Microsoft: a work or school (Entra) account; a plain Gmail address cannot sign in to Fabric",
+        "Azure subscription with a Fabric capacity (billed while it runs; pause it) or the 60-day Fabric trial",
+        "A Fabric admin has switched on \"Users can create Fabric items\"",
+        "Power BI Pro, PPU or trial licence to create and view reports on a capacity smaller than F64",
+        "Workspace admin role, to change the workspace Spark settings",
+    ], 120, 230, 1680, 34, 30, PURPLE, 1)
 
 def slide_connect():
     items, y = [], 230
@@ -330,14 +339,16 @@ def slide_takeaways():
                     "Keep rejected rows, with the reason",
                     "End every notebook with PASS or FAIL",
                     "Review the AI's plan before it builds",
-                    "Check your totals against an independent source"], 380, 240, 1300, 42, 30, BLUE, 1)
-    items.append(centred(880, 130, ("Revathi Sankar", 52, "bold", BLUE, 0), ("Thank you for watching", 32, "regular", GREY, 76)))
+                    "Check your totals against an independent source"], 380, 210, 1300, 40, 22, BLUE, 1)
+    items.append(centred(800, 130, ("Revathi Sankar", 52, "bold", BLUE, 0), ("Thank you for watching", 32, "regular", GREY, 76)))
+    items.append(centred(960, 60, ("github.com/RevathiS2025/eatgood-fabric-medallion", 32, "semi", INK, 0)))
     return items
 
 # (section, colour, title, builder, seconds)
 SLIDES = [
     ("", BLUE, "", slide_title, 7),
     ("SETUP", PURPLE, "How this was built", slide_how, 11),
+    ("SETUP", PURPLE, "Before you start: accounts and licences", slide_accounts, 13),
     ("SETUP", PURPLE, "What to install", slide_install, 11),
     ("SETUP", PURPLE, "Connect Claude to Fabric", slide_connect, 11),
     ("FABRIC BASICS", BLUE, "Microsoft Fabric in one picture", slide_concepts, 12),
